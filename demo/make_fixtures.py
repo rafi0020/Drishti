@@ -32,16 +32,16 @@ STATE = {
     "name": "DRISHTI", "tagline": "CV production command center", "version": "1.0.0-demo",
     "timezone": "UTC", "active_agent": "claude",
     "agents": {k: {"label": v["label"], "installed": True} for k, v in hub["engines"].items()},
-    "gpu": [{"index": 0, "name": "NVIDIA GeForce RTX 3060 Laptop GPU", "util": 31.0, "mem_used": 3380.0,
-             "mem_total": 6144.0, "temp": 61.0}],
-    "npu": {"online": True, "runtime": "dxrt 3.0.0+demo", "cores": [{"temp": 44, "mhz": 800}, {"temp": 46, "mhz": 800}, {"temp": 43, "mhz": 800}]},
-    "disk": {"path": "~/repos", "used_gb": 412.6, "total_gb": 953.9, "pct": 43.3},
+    "gpu": [{"index": 0, "name": "Demo GPU", "util": 31.0, "mem_used": 3380.0,
+             "mem_total": 8192.0, "temp": 61.0}],
+    "npu": {"online": True, "runtime": "demo-runtime 1.0+demo", "cores": [{"temp": 44, "mhz": 800}, {"temp": 46, "mhz": 800}, {"temp": 43, "mhz": 800}]},
+    "disk": {"path": "~/demo-repos", "used_gb": 412.6, "total_gb": 953.9, "pct": 43.3},
     "ollama": {"online": True, "loaded": ["gemma3:4b"], "missing": []},
     "usage": {"hours": 10.7, "budget_hours": 25.0, "pct": 42.8, "by_agent": {"codex": 6.4, "claude": 3.1, "antigravity": 1.2}, "jobs": 14, "since": "2026-12-07T00:00:00+00:00"},
     "directives": [
-        {"line": 4, "done": False, "text": "Re-run `/fleet-health` after the bench box disk is cleared"},
-        {"line": 5, "done": False, "text": "Export the Orin engine for the gate pipeline"},
-        {"line": 6, "done": True, "text": "Onboard the warehouse repo with `/repo-onboard`"},
+        {"line": 4, "done": False, "text": "Re-run `/fleet-health` after the demo-bench-1 disk is cleared"},
+        {"line": 5, "done": False, "text": "Export the demo engine for the gate pipeline"},
+        {"line": 6, "done": True, "text": "Onboard the demo repo with `/repo-onboard`"},
     ],
     "skills": [], "quick_skills": state.get("quick_skills", []),
     "schedule": [
@@ -50,26 +50,26 @@ STATE = {
     ],
     "jobs": [],
     "outputs": [
-        {"title": "Model radar, week 49", "summary": "Three detector releases worth a look; one fits the 6 GB GPU budget.", "path": "outputs/model-radar-w49.md"},
-        {"title": "Fleet health, Monday", "summary": "Bench box disk at 97%; everything else green.", "path": "outputs/fleet-health-mon.md"},
+        {"title": "Model radar, week 49", "summary": "Three detector releases worth a look; one fits the 8 GB GPU budget.", "path": "outputs/model-radar-w49.md"},
+        {"title": "Fleet health, Monday", "summary": "demo-bench-1 disk at 92%; everything else green.", "path": "outputs/fleet-health-mon.md"},
     ],
     "fleet": [
-        {"name": "dx-m1-laptop", "kind": "deepx-local", "role": "dev", "online": True, "l4t": "Ubuntu 22.04 · dxrt 3.0", "load": "0.8 0.6 0.5", "mem": "11/30 GB", "temp": 52.0, "disk_pct": 43},
-        {"name": "bench-box", "kind": "deepx-ssh", "role": "bench-only", "online": True, "l4t": "Ubuntu 20.04 · dxrt 2.9", "load": "0.2 0.2 0.1", "mem": "6/16 GB", "temp": 48.0, "disk_pct": 97},
-        {"name": "modalix", "kind": "sima", "role": "dev", "online": True, "l4t": "Yocto · SiMa SDK 2.0", "load": "0.1 0.1 0.1", "mem": "2/16 GB", "temp": 45.0, "disk_pct": 38},
+        {"name": "demo-dev-station", "kind": "deepx-local", "role": "dev", "online": True, "l4t": "Demo OS · demo runtime", "load": "0.8 0.6 0.5", "mem": "11/32 GB", "temp": 52.0, "disk_pct": 40},
+        {"name": "demo-bench-1", "kind": "deepx-ssh", "role": "bench-only", "online": True, "l4t": "Demo OS · demo runtime", "load": "0.2 0.2 0.1", "mem": "6/16 GB", "temp": 48.0, "disk_pct": 92},
+        {"name": "demo-edge-board", "kind": "sima", "role": "dev", "online": True, "l4t": "Demo OS · demo SDK", "load": "0.1 0.1 0.1", "mem": "2/16 GB", "temp": 45.0, "disk_pct": 35},
     ],
     "voice": {"enabled": False, "stt": False, "tts": False, "speak_replies": False, "loaded": False},
-    "terminals": [], "vault": "~/Drishti-Vault",
+    "terminals": [], "vault": "~/demo-vault",
 }
 
 REPORTS = {
-    "outputs/model-radar-w49.md": "# Model radar, week 49\n\n_Demo report with synthetic content._\n\n| Release | Task | Fits 6 GB | Notes |\n|---|---|---|---|\n| Detector A (small) | detection | yes | Plain convolutions, exports cleanly to ONNX |\n| Detector B (medium) | detection | tight | Needs smaller batch for training |\n| Tracker C | tracking | yes | Re-ID head adds latency on the NPU |\n\n## Recommendation\n\nTry **Detector A (small)** first: it avoids custom ops, so the DeepX and SiMa compile paths stay simple.\n",
-    "outputs/fleet-health-mon.md": "# Fleet health, Monday\n\n_Demo report with synthetic content._\n\n- `dx-m1-laptop`: online, NPU cores 43 to 46 °C\n- `modalix`: online, disk 38%\n- `bench-box`: online, **disk 97%**, read-only for agents\n\n## Action\n\nClear old benchmark folders on `bench-box` before any new benchmark runs there.\n",
+    "outputs/model-radar-w49.md": "# Model radar, week 49\n\n_Demo report with synthetic content._\n\n| Release | Task | Fits 8 GB | Notes |\n|---|---|---|---|\n| Detector A (small) | detection | yes | Plain convolutions, exports cleanly to ONNX |\n| Detector B (medium) | detection | tight | Needs smaller batch for training |\n| Tracker C | tracking | yes | Re-ID head adds latency on the NPU |\n\n## Recommendation\n\nTry **Detector A (small)** first: it avoids custom ops, so the DeepX and SiMa compile paths stay simple.\n",
+    "outputs/fleet-health-mon.md": "# Fleet health, Monday\n\n_Demo report with synthetic content._\n\n- `demo-dev-station`: online, NPU cores 43 to 46 °C\n- `demo-edge-board`: online, disk 35%\n- `demo-bench-1`: online, **disk 92%**, read-only for agents\n\n## Action\n\nClear old benchmark folders on `demo-bench-1` before any new benchmark runs there.\n",
 }
 
 QUICK = {
-    "gpu": "**GPU 0** · RTX 3060 Laptop · 31% · 3.3 / 6 GB · 61 °C. The local model `gemma3:4b` is loaded; it unloads on its own while a GPU or NPU task runs so training gets the whole card.",
-    "priorities": "Open directives:\n\n- Re-run `/fleet-health` after the bench box disk is cleared\n- Export the Orin engine for the gate pipeline\n\nThe bench box is at 97% disk, so I would clear it first.",
+    "gpu": "**GPU 0** · Demo GPU · 31% · 3.3 / 8 GB · 61 °C. The local model `gemma3:4b` is loaded; it unloads on its own while a GPU or NPU task runs so training gets the whole card.",
+    "priorities": "Open directives:\n\n- Re-run `/fleet-health` after the demo-bench-1 disk is cleared\n- Export the demo engine for the gate pipeline\n\ndemo-bench-1 is at 92% disk, so I would clear it first.",
     "both": "Both targets take an INT8-quantised ONNX export of a convolutional detector. Here DeepX compiles through `dxcom` to a `.dxnn` file and SiMa through its SDK container, so the safest shared choice is a standard YOLO-family detector without custom ops. Ask the CV architect for a model-by-model check before committing to one.",
     "fallback": "This is a recorded demo with synthetic data, so I can only answer the example prompts. Try one of the chips under the welcome text, or `gpu status`.",
 }
@@ -113,7 +113,7 @@ PPE = [
      "msg": [start("T1", "cv_architect", PPE_TASKS[0]["title"]), start("T2", "data_engineer", PPE_TASKS[1]["title"])]},
     {"delay": 3200, "task": [{"id": "T1", "last": "Shortlisted two families; checking unsupported operators"}, {"id": "T2", "last": "Found 2 cameras that appear in both train and validation"}]},
     {"delay": 3000, "task": [{"id": "T1", "status": "done", "summary": "Detector A (small) selected"}], "hours": 0.3,
-     "msg": [res("cv_architect", "Architecture options", "DONE", "**Recommendation:** Detector A (small), INT8 ONNX export.\n\n- Plain convolutions, no custom operators, so both compile paths stay simple.\n- Fits the 6 GB GPU at batch 16.\n- Detector B (medium) is more accurate on paper but would need a smaller batch and a trade-off on FPS.\n\n_Escalation:_ none, the metric and FPS target are as agreed.")]},
+     "msg": [res("cv_architect", "Architecture options", "DONE", "**Recommendation:** Detector A (small), INT8 ONNX export.\n\n- Plain convolutions, no custom operators, so both compile paths stay simple.\n- Fits the 8 GB GPU at batch 16.\n- Detector B (medium) is more accurate on paper but would need a smaller batch and a trade-off on FPS.\n\n_Escalation:_ none, the metric and FPS target are as agreed.")]},
     {"delay": 2200, "task": [{"id": "T2", "status": "done", "summary": "Camera-level splits written"}], "hours": 0.5,
      "msg": [res("data_engineer", "Data plan", "DONE_WITH_CONCERNS", "Wrote `data.yaml` with **camera-level** splits, so no camera appears in both train and validation.\n\n**Concerns**\n\n- The `vest` class has about a third of the examples of `helmet`.\n- Two cameras shared a site and were previously split across train and validation; both now sit in train.\n\n| Split | Images |\n|---|---|\n| train | 6,420 |\n| val | 1,210 |\n| test (held out) | 1,840 |")]},
     {"delay": 1200, "task": [{"id": "T3", "status": "needs_ok"}], "pending": {"kind": "confirm", "text": "GPU training"},

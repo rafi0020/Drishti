@@ -389,16 +389,16 @@
   "gpu": [
    {
     "index": 0,
-    "name": "NVIDIA GeForce RTX 3060 Laptop GPU",
+    "name": "Demo GPU",
     "util": 31.0,
     "mem_used": 3380.0,
-    "mem_total": 6144.0,
+    "mem_total": 8192.0,
     "temp": 61.0
    }
   ],
   "npu": {
    "online": true,
-   "runtime": "dxrt 3.0.0+demo",
+   "runtime": "demo-runtime 1.0+demo",
    "cores": [
     {
      "temp": 44,
@@ -415,7 +415,7 @@
    ]
   },
   "disk": {
-   "path": "~/repos",
+   "path": "~/demo-repos",
    "used_gb": 412.6,
    "total_gb": 953.9,
    "pct": 43.3
@@ -443,17 +443,17 @@
    {
     "line": 4,
     "done": false,
-    "text": "Re-run `/fleet-health` after the bench box disk is cleared"
+    "text": "Re-run `/fleet-health` after the demo-bench-1 disk is cleared"
    },
    {
     "line": 5,
     "done": false,
-    "text": "Export the Orin engine for the gate pipeline"
+    "text": "Export the demo engine for the gate pipeline"
    },
    {
     "line": 6,
     "done": true,
-    "text": "Onboard the warehouse repo with `/repo-onboard`"
+    "text": "Onboard the demo repo with `/repo-onboard`"
    }
   ],
   "skills": [],
@@ -486,48 +486,48 @@
   "outputs": [
    {
     "title": "Model radar, week 49",
-    "summary": "Three detector releases worth a look; one fits the 6 GB GPU budget.",
+    "summary": "Three detector releases worth a look; one fits the 8 GB GPU budget.",
     "path": "outputs/model-radar-w49.md"
    },
    {
     "title": "Fleet health, Monday",
-    "summary": "Bench box disk at 97%; everything else green.",
+    "summary": "demo-bench-1 disk at 92%; everything else green.",
     "path": "outputs/fleet-health-mon.md"
    }
   ],
   "fleet": [
    {
-    "name": "dx-m1-laptop",
+    "name": "demo-dev-station",
     "kind": "deepx-local",
     "role": "dev",
     "online": true,
-    "l4t": "Ubuntu 22.04 · dxrt 3.0",
+    "l4t": "Demo OS · demo runtime",
     "load": "0.8 0.6 0.5",
-    "mem": "11/30 GB",
+    "mem": "11/32 GB",
     "temp": 52.0,
-    "disk_pct": 43
+    "disk_pct": 40
    },
    {
-    "name": "bench-box",
+    "name": "demo-bench-1",
     "kind": "deepx-ssh",
     "role": "bench-only",
     "online": true,
-    "l4t": "Ubuntu 20.04 · dxrt 2.9",
+    "l4t": "Demo OS · demo runtime",
     "load": "0.2 0.2 0.1",
     "mem": "6/16 GB",
     "temp": 48.0,
-    "disk_pct": 97
+    "disk_pct": 92
    },
    {
-    "name": "modalix",
+    "name": "demo-edge-board",
     "kind": "sima",
     "role": "dev",
     "online": true,
-    "l4t": "Yocto · SiMa SDK 2.0",
+    "l4t": "Demo OS · demo SDK",
     "load": "0.1 0.1 0.1",
     "mem": "2/16 GB",
     "temp": 45.0,
-    "disk_pct": 38
+    "disk_pct": 35
    }
   ],
   "voice": {
@@ -538,15 +538,15 @@
    "loaded": false
   },
   "terminals": [],
-  "vault": "~/Drishti-Vault"
+  "vault": "~/demo-vault"
  },
  "reports": {
-  "outputs/model-radar-w49.md": "# Model radar, week 49\n\n_Demo report with synthetic content._\n\n| Release | Task | Fits 6 GB | Notes |\n|---|---|---|---|\n| Detector A (small) | detection | yes | Plain convolutions, exports cleanly to ONNX |\n| Detector B (medium) | detection | tight | Needs smaller batch for training |\n| Tracker C | tracking | yes | Re-ID head adds latency on the NPU |\n\n## Recommendation\n\nTry **Detector A (small)** first: it avoids custom ops, so the DeepX and SiMa compile paths stay simple.\n",
-  "outputs/fleet-health-mon.md": "# Fleet health, Monday\n\n_Demo report with synthetic content._\n\n- `dx-m1-laptop`: online, NPU cores 43 to 46 °C\n- `modalix`: online, disk 38%\n- `bench-box`: online, **disk 97%**, read-only for agents\n\n## Action\n\nClear old benchmark folders on `bench-box` before any new benchmark runs there.\n"
+  "outputs/model-radar-w49.md": "# Model radar, week 49\n\n_Demo report with synthetic content._\n\n| Release | Task | Fits 8 GB | Notes |\n|---|---|---|---|\n| Detector A (small) | detection | yes | Plain convolutions, exports cleanly to ONNX |\n| Detector B (medium) | detection | tight | Needs smaller batch for training |\n| Tracker C | tracking | yes | Re-ID head adds latency on the NPU |\n\n## Recommendation\n\nTry **Detector A (small)** first: it avoids custom ops, so the DeepX and SiMa compile paths stay simple.\n",
+  "outputs/fleet-health-mon.md": "# Fleet health, Monday\n\n_Demo report with synthetic content._\n\n- `demo-dev-station`: online, NPU cores 43 to 46 °C\n- `demo-edge-board`: online, disk 35%\n- `demo-bench-1`: online, **disk 92%**, read-only for agents\n\n## Action\n\nClear old benchmark folders on `demo-bench-1` before any new benchmark runs there.\n"
  },
  "quick": {
-  "gpu": "**GPU 0** · RTX 3060 Laptop · 31% · 3.3 / 6 GB · 61 °C. The local model `gemma3:4b` is loaded; it unloads on its own while a GPU or NPU task runs so training gets the whole card.",
-  "priorities": "Open directives:\n\n- Re-run `/fleet-health` after the bench box disk is cleared\n- Export the Orin engine for the gate pipeline\n\nThe bench box is at 97% disk, so I would clear it first.",
+  "gpu": "**GPU 0** · Demo GPU · 31% · 3.3 / 8 GB · 61 °C. The local model `gemma3:4b` is loaded; it unloads on its own while a GPU or NPU task runs so training gets the whole card.",
+  "priorities": "Open directives:\n\n- Re-run `/fleet-health` after the demo-bench-1 disk is cleared\n- Export the demo engine for the gate pipeline\n\ndemo-bench-1 is at 92% disk, so I would clear it first.",
   "both": "Both targets take an INT8-quantised ONNX export of a convolutional detector. Here DeepX compiles through `dxcom` to a `.dxnn` file and SiMa through its SDK container, so the safest shared choice is a standard YOLO-family detector without custom ops. Ask the CV architect for a model-by-model check before committing to one.",
   "fallback": "This is a recorded demo with synthetic data, so I can only answer the example prompts. Try one of the chips under the welcome text, or `gpu status`."
  },
@@ -799,7 +799,7 @@
       {
        "from": "cv_architect",
        "kind": "result",
-       "text": "**Recommendation:** Detector A (small), INT8 ONNX export.\n\n- Plain convolutions, no custom operators, so both compile paths stay simple.\n- Fits the 6 GB GPU at batch 16.\n- Detector B (medium) is more accurate on paper but would need a smaller batch and a trade-off on FPS.\n\n_Escalation:_ none, the metric and FPS target are as agreed.",
+       "text": "**Recommendation:** Detector A (small), INT8 ONNX export.\n\n- Plain convolutions, no custom operators, so both compile paths stay simple.\n- Fits the 8 GB GPU at batch 16.\n- Detector B (medium) is more accurate on paper but would need a smaller batch and a trade-off on FPS.\n\n_Escalation:_ none, the metric and FPS target are as agreed.",
        "data": {
         "title": "Architecture options",
         "status": "DONE"
