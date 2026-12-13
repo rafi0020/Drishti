@@ -1,0 +1,28 @@
+#!/usr/bin/env python3
+"""Stands in for every engine in hub tests. As the PM it returns JSON plans keyed on flags in the conversation; as a role it returns a finished deliverable."""
+import json, sys, time
+
+prompt = sys.argv[sys.argv.index("-p") + 1] if "-p" in sys.argv else sys.argv[-1]
+
+
+def out(text):
+    print(json.dumps({"type": "result", "is_error": False, "result": text}))
+
+
+if "Reply with the JSON object now." in prompt:
+    convo = prompt.split("# Conversation")[-1]
+    if "FLAG_SLOW" in convo:
+        time.sleep(60)
+    if "tasks finished" in prompt.split("# Task list")[0]:
+        out(json.dumps({"say": "All done: the research is in. Next step: build it.", "status": "done"}))
+    elif "FLAG_QUESTIONS" in convo and "\u2192" not in convo and "→" not in convo:
+        out(json.dumps({"say": "", "questions": [{"id": "q1", "text": "Which target first?", "options": ["DeepX", "SiMa"], "rec": "DeepX"}], "status": "waiting"}))
+    elif "FLAG_HEAVY" in convo:
+        out(json.dumps({"say": "Plan: research, then train.", "project": "kgf-ppe", "tasks": [
+            {"id": "t1", "role": "cv_architect", "title": "Research approaches", "brief": "compare", "skills": ["research-approach"], "depends_on": []},
+            {"id": "t2", "role": "code_generation", "title": "Train the model", "brief": "run training with cv-lab", "skills": ["tdd"], "depends_on": ["t1"]}], "status": "working"}))
+    else:
+        out(json.dumps({"say": "On it.", "tasks": [{"id": "t1", "role": "cv_architect", "title": "Research approaches", "brief": "compare options",
+                                                     "skills": ["research-approach", "not-a-skill"], "depends_on": []}], "status": "working"}))
+else:
+    out("## Findings\nUse YOLO26s.\n\n**Status:** DONE\n**Summary:** found it")

@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Mimics a plain-text agent CLI (codex exec / gemini -p) that never writes the report file itself.
+echo "working on it"
+echo "Added a pytest for the OCR voter; 3 tests pass."

@@ -1,0 +1,216 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  DRISHTI — agentic OS for CV / AI production work
+#  This file is the only control surface. Edit, then `drishti reload`
+#  (or restart the service). Paths may use ~ and are resolved at load time.
+# ─────────────────────────────────────────────────────────────────────────────
+
+system:
+  name: DRISHTI
+  tagline: CV production command center
+  host: 127.0.0.1          # keep loopback; use an SSH tunnel / Tailscale for remote access
+  port: 8765
+  timezone: UTC            # install.sh sets this from the machine's timezone
+  auth_token: ""           # if set, every /api call needs header X-Drishti-Token (dashboard + plugin send it)
+
+paths:
+  vault: ~/Drishti-Vault   # Obsidian vault (created from vault_template/ on install)
+  repos: ~/work/repos      # folder holding your project repos; Tier-3 agents may read/write here
+  skills: ./skills         # relative paths are relative to this file
+  models: ./models         # kokoro voice files live here
+  state: ./state           # SQLite job/usage DB + runtime state
+
+# ── Router (the "sorter") ───────────────────────────────────────────────────
+# Order: explicit syntax (/skill, @agent, !) → Tier-1 rules → local LLM classifier → heuristic fallback
+router:
+  ollama_url: http://127.0.0.1:11434
+  router_model: gemma3:4b          # small + fast; only classifies, never answers
+  answer_model: gemma3:4b          # Tier-2 quick answers. 4b (3.3 GB) pick a size that fits your GPU's VRAM (4b needs ~3.3 GB)
+  timeout_s: 40
+  keep_alive: 10m                  # one shared model resident; frees VRAM for CV jobs 10 min after last use
+  # words that push a request to Tier 3 when the LLM classifier is unavailable
+  tier3_hints: [implement, refactor, fix, debug, build, train, export, deploy, profile,
+                benchmark, write code, migrate, port, optimize, audit, review the repo, tensorrt, onnx]
+  tier2_max_chars: 600             # long, multi-part requests skip Tier 2
+
+# ── Tier 3: the brains (agent CLIs) ─────────────────────────────────────────
+# {prompt} {cwd} {vault} {repos} {model} are substituted. Flags are here, not in code,
+# so when a CLI changes its flags you edit this file only.
+agents:
+  default: claude
+  max_concurrent: 2
+  timeout_min: 90
+  require_branch: true     # tells agents to create a drishti/<job-id> git branch before editing a repo
+  claude:
+    label: Claude Code
+    bin: claude
+    model: ""              # empty = CLI default; e.g. opus / sonnet
+    cmd: [claude, -p, "{prompt}", --output-format, stream-json, --verbose,
+          --permission-mode, acceptEdits, --allowedTools, "WebSearch,WebFetch",
+          --add-dir, "{vault}", --add-dir, "{repos}"]
+    interactive: [claude, --add-dir, "{vault}", --add-dir, "{repos}"]
+    # read-only single answer: used by grill sessions and the CV crew's model calls
+    oneshot: [claude, -p, "{prompt}", --output-format, json,
+              --disallowedTools, Bash, Edit, Write, NotebookEdit,
+              --add-dir, "{vault}", --add-dir, "{repos}"]
+    stream: claude-json
+  antigravity:
+    label: Antigravity
+    bin: agy
+    model: ""              # empty = CLI default; `agy models` lists them
+    # accept-edits: file edits allowed, shell commands auto-denied in headless mode.
+    # To let it run specific commands, add permissions.allow rules in its settings.json.
+    cmd: [agy, -p, "{prompt}", --mode, accept-edits, --add-dir, "{vault}", --add-dir, "{repos}"]
+    interactive: [agy, --add-dir, "{vault}", --add-dir, "{repos}"]
+    # read-only single answer: plan mode denies writes
+    oneshot: [agy, -p, "{prompt}", --mode, plan, --add-dir, "{vault}", --add-dir, "{repos}"]
+    stream: text
+  codex:
+    label: Codex
+    bin: codex
+    model: ""              # e.g. gpt-5-codex; inserted as --model after `codex exec`
+    model_insert_at: 2
+    cmd: [codex, exec, --sandbox, workspace-write, --skip-git-repo-check, -C, "{cwd}",
+          --add-dir, "{vault}", --add-dir, "{repos}", "{prompt}"]
+    interactive: [codex, -C, "{cwd}"]
+    oneshot: [codex, exec, --skip-git-repo-check, --sandbox, read-only, -C, "{repos}", "{prompt}"]
+    stream: text
+
+# ── CV crew (your LangGraph agent ecosystem, in crews/cvae) ─────────────────
+# Brief → PM → architect → data → curation → MLOps → codegen → optimizer → review →
+# tests → docs → SRE, with PM sign-off gates you answer on the dashboard.
+crew:
+  enabled: true
+  dry_run: false                  # true = deterministic stubs, no model calls (demo/testing)
+  workspace: ~/work/repos/cv-crew # generated projects land here, inside repos, so skills can work on them
+  auto_approve: false             # true = approve every PM gate automatically (unattended runs)
+  # where each kind of model call goes. provider: cli (agent CLI login, no API key) | ollama | gateway
+  # agent: active = whichever brain is selected on the dashboard when the run starts
+  routes:
+    reasoning: {provider: cli, agent: active}
+    drafting:  {provider: cli, agent: active}
+    code:      {provider: cli, agent: active}
+    vision:    {provider: cli, agent: active}
+    embedding: {provider: ollama, model: nomic-embed-text}
+  # calls marked sensitive (code + test refinement) never leave the machine; they go here instead
+  sensitive: {provider: ollama, model: gemma3:4b}   # same model as the router: no VRAM swap on a 6 GB GPU
+  allow_sensitive_external: false
+  execution: {generate_files: true, quality_checks: true, benchmark: true,
+              train: false, deploy: false, live_monitor: false}
+  pm: {max_questions: 4, confidence_floor: 0.6}
+  defaults: {mAP50: 0.85, latency_ms: 33, fps: 30, false_alarm_rate: 0.02, deploy_target: jetson-orin-nano}
+  gateway: {base: "", key_env: CVAE_GATEWAY_KEY}   # only if you route something to provider: gateway
+  cli_timeout_s: 420
+
+# ── Grill sessions (grill-me) ───────────────────────────────────────────────
+# A round-based interview that sharpens an idea before an expensive job or crew run.
+grill:
+  agent: active                   # which CLI runs the interview (read-only)
+  max_rounds: 8
+  timeout_s: 300
+
+# ── Usage meter (Drishti-tracked, not the vendor's account meter) ───────────
+usage:
+  week_starts: saturday            # BD work week
+  weekly_agent_hours: 25           # budget shown as % on the dashboard
+  weekly_usd: 0                    # optional: if >0, also track reported $ cost (Claude stream-json reports it)
+
+# ── Scheduled skills ────────────────────────────────────────────────────────
+# cron is in system.timezone. Reports land in vault/outputs/YYYY/MM/.
+schedule:
+  - name: Morning model radar
+    skill: cv-model-radar
+    cron: "30 6 * * 0-4"           # Sun–Thu 06:30
+    agent: claude
+  # Fleet health sweep is off: it targeted Jetsons, which are parked. Re-enable by uncommenting.
+  # - name: Fleet health sweep
+  #   skill: fleet-health
+  #   cron: "0 9,15 * * 0-4"
+  #   agent: claude
+  - name: Weekly review
+    skill: weekly-review
+    cron: "0 18 * * 4"             # Thursday 18:00, before the weekend
+    agent: claude
+
+# ── Edge fleet (Tier-1 status checks + jetson-deploy / fleet-health skills) ─
+# Uses your ~/.ssh config + keys; BatchMode, so no password prompts.
+# Devices Drishti watches (the dashboard panel, `drishti ask "fleet status"`). kind: deepx-local | deepx-ssh | sima
+devices: []
+  # Add the hardware this install should watch, then `drishti reload`:
+  # - {name: dx-laptop,  kind: deepx-local, host: localhost, role: dev}                         # a DeepX NPU in this machine
+  # - {name: dx-box,     kind: deepx-ssh,   host: 192.168.1.20, user: deepx, ssh: dx-box, role: bench}  # DeepX box over ssh
+  # - {name: modalix,    kind: sima,        host: 192.168.1.30, user: sima,  ssh: modalix, role: dev}   # SiMa Modalix devkit
+# Jetson fleet is parked. The old format still works if you uncomment `fleet:` and remove `devices:`.
+fleet:
+  # - name: orin-nano-lab
+  #   host: 192.168.1.50
+  #   user: jetson
+  #   role: dev
+  # - name: site-a-gate
+  #   host: 10.10.0.21
+  #   user: jetson
+  #   role: production
+
+# ── Local voice (speech never leaves the machine) ───────────────────────────
+voice:
+  enabled: true
+  stt_model: small.en              # faster-whisper: tiny.en / small.en / distil-large-v3 / large-v3
+  stt_device: cpu                  # cuda | cpu. CPU (i9-11900H, 16 threads) keeps the 6 GB GPU free for Ollama + CV work
+  stt_compute_type: int8           # float16 on GPU, int8 on CPU
+  language: en                     # null = auto-detect (needed for Bangla; use large-v3 then)
+  tts_model: kokoro-v1.0.onnx      # in paths.models
+  tts_voices: voices-v1.0.bin
+  tts_voice: am_michael
+  tts_speed: 1.05
+  speak_replies: true
+  max_spoken_chars: 600            # long answers: speak the first part, show the rest
+
+# ── Dashboard ───────────────────────────────────────────────────────────────
+dashboard:
+  quick_skills: [cv-model-radar, dataset-audit, dx-npu-export, sima-modalix-workflow, train-run-review,
+                 pipeline-profile, incident-triage]   # trt-export, jetson-deploy, fleet-health: hidden while Jetson is parked
+  latest_outputs: 8
+
+# ── Local accelerators (this laptop) ────────────────────────────────────────
+# Optional GPU (Ollama + training / TensorRT) and DeepX DX-M1 NPU (.dxnn inference). Both are auto-detected; nothing here is required.
+npu:
+  enabled: false                   # set true on a machine with a DeepX NPU (dxrt-cli on PATH)
+  status_cmd: [dxrt-cli, -s]       # `drishti ask "npu status"` and the doctor check parse this
+  compiler: dxcom                  # ONNX → .dxnn (in the miniconda env)
+  bench_cmd: run_model             # run_model -m x.dxnn -t 10
+  models_dir: ~/work/repos/dxnn    # where the dx-npu-export skill writes compiled models
+
+# ── Hub: one box, a PM, and the CV crew's role agents on three engines ─────────────────────────────────
+# You talk to the PM (Claude Code). It plans, asks you in chat, and routes tasks to the crew's role agents below.
+# engine = which CLI runs that role. mode: readonly (single answer, web allowed for research roles) | build (edits files on a branch,
+# GPU/NPU only through `drishti exec`). skills = allowlist for that role (Drishti skills are always allowed).
+hub:
+  pm: {engine: claude, effort: medium, timeout_min: 6}
+  task_timeout_min: 15             # read-only role tasks (Antigravity web research was taking 20-40 min)
+  build_timeout_min: 360           # build-mode tasks (one at a time); training runs detached through `drishti exec`
+  free_gpu: true                   # `ollama stop` while a GPU/NPU task runs; quick answers fall back to rules
+  engines: {}
+    # Hardware work folders for the build roles (only these commands may touch the NPU/GPU, through `drishti exec`):
+    # deepx: ~/path/to/cv-lab        # contains ./run.sh --train|--convert|--test ...
+    # sima: ~/path/to/sima-lab       # modalix status|compile|bench|parity
+  roles:
+    product_manager: {engine: claude,      mode: readonly, effort: medium, skills: [engineering-discipline-workflow, grilling]}
+    cv_architect:    {engine: antigravity, mode: readonly, effort: medium, web: true, skills: [research-approach, senior-computer-vision, sima-model-surgery, local-edge-runtime, cv-perception-tracking, architecture-designer, cv-model-radar, paper-to-prototype]}
+    data_engineer:   {engine: codex,       mode: build,    effort: medium, skills: [dataset-audit, tdd]}
+    dataset_curator: {engine: codex,       mode: build,    effort: medium, skills: [dataset-audit]}
+    mlops_engineer:  {engine: codex,       mode: build,    effort: medium, skills: [tdd, repo-onboard]}
+    code_generation: {engine: codex,       mode: build,    effort: medium, skills: [tdd, senior-computer-vision, build-cv-project, train-run-review]}
+    optimizer:       {engine: codex,       mode: build,    effort: medium, skills: [dx-npu-export, sima-modalix-workflow, sima-model-quantize-compile, sima-model-surgery, build-cv-project]}
+    reviewer:        {engine: claude,      mode: readonly, effort: high,   skills: [python-architecture-review, engineering-discipline-workflow, tdd]}
+    test_gen:        {engine: codex,       mode: build,    effort: medium, skills: [tdd]}
+    doc_gen:         {engine: claude,      mode: readonly, effort: medium, skills: [describe-design, client-handover, build-log-post]}
+    sre:             {engine: claude,      mode: readonly, effort: medium, skills: [incident-triage, pipeline-profile, fleet-health]}
+  facts: []                        # standing notes every agent reads each turn, e.g. "deepx-box is a live box: read-only."
+  projects: {}
+    # Describe a project so the PM knows its repo, dataset, targets and pass/fail gates:
+    # my-project:
+    #   title: My detector
+    #   repo: ~/work/repos/my-project
+    #   dataset: ~/data/my-dataset
+    #   baseline_weights: model.pt
+    #   targets: [deepx, sima]
+    #   gates: {max_primary_drop: 0.02, max_class_recall_drop: 0.05, min_fps: 25}

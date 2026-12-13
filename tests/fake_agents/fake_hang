@@ -1,0 +1,5 @@
+#!/usr/bin/env python3
+"""Prints its answer, then hangs while 'shutting down' like agy does."""
+import json, time
+print(json.dumps({"type": "result", "is_error": False, "result": "the answer"}), flush=True)
+time.sleep(120)

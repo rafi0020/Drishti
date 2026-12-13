@@ -1,0 +1,17 @@
+.venv/
+dist/
+config.yaml
+wheels/
+state/
+models/*.onnx
+models/*.bin
+__pycache__/
+.pytest_cache/
+.hallmark/
+crews/cvae/workspace/
+crews/cvae/.chroma/
+data/
+.continuum/
+.ruff_cache/
+*.tar.gz
+*.sha256

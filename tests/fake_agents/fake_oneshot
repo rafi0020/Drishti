@@ -1,0 +1,16 @@
+#!/usr/bin/env python3
+"""Mimics `claude -p ... --output-format json` for grill sessions: round 1, then a shared understanding."""
+import json, sys
+
+prompt = sys.argv[sys.argv.index("-p") + 1] if "-p" in sys.argv else sys.argv[-1]
+if "### Round 1" in prompt or "Output the <shared-understanding> block now" in prompt:
+    result = ("<shared-understanding>\n## Problem\nPPE checks on 12 dock cameras.\n\n## Decisions\n"
+              "- Target: Jetson Orin Nano, FP16\n- Classes: helmet, vest, no_helmet\n\n## Constraints\n"
+              "- On-prem only\n\n## Success criteria\n- mAP50 >= 0.85 at 25 FPS per camera\n\n"
+              "## Out of scope\n- Face recognition\n\n## Open risks\n- Night IR frames\n</shared-understanding>")
+else:
+    result = ("❓ **Q1** - **Deployment target**: Edge on each dock gate, or one server for all 12 cameras?\n"
+              "Options: (a) Jetson Orin Nano per gate (b) one RTX server.\n\n➡️ Jetson Orin Nano per gate, FP16.\n\n---\n\n"
+              "❓ **Q2** - **Alert rule**: Fire on a single frame or after a vote across the track?\n\n"
+              "➡️ TrackAlertVoter: 3 positive votes in a 10-frame window.")
+print(json.dumps({"type": "result", "subtype": "success", "is_error": False, "result": result}))

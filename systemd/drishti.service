@@ -1,0 +1,19 @@
+[Unit]
+Description=DRISHTI agentic OS (bridge, dashboard, scheduler)
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=@ROOT@
+Environment=PATH=@PATH@
+Environment=LD_LIBRARY_PATH=@LD@
+Environment=PYTHONUNBUFFERED=1
+ExecStart=@ROOT@/.venv/bin/python @ROOT@/drishti.py serve
+Restart=on-failure
+RestartSec=5
+# agent jobs run as child process groups; give them time to stop cleanly
+KillMode=mixed
+TimeoutStopSec=20
+
+[Install]
+WantedBy=default.target

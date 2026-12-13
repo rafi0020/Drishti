@@ -1,0 +1,9 @@
+{
+  "id": "drishti",
+  "name": "Drishti",
+  "version": "1.0.0",
+  "minAppVersion": "1.4.0",
+  "description": "Front door to the Drishti agentic OS: ask, run skills, capture notes; reports land back in this vault.",
+  "author": "Drishti",
+  "isDesktopOnly": true
+}
