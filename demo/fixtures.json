@@ -1,0 +1,1218 @@
+{
+ "roster": [
+  {
+   "key": "code_generation",
+   "name": "Code generation",
+   "job": "Writes train.py, infer.py (TrackAlertVoter, per-camera SQLite WAL, atomic state), export.py, drift_check.py, Dockerfile and params.yaml.",
+   "reads": [
+    "architecture spec",
+    "PRD"
+   ],
+   "writes": [
+    "generated code"
+   ],
+   "asks_you": "Doesn't.",
+   "never": "Never sends code to an external model. Refinement runs on the local sensitive route, and falls back to the template if the model output is unusable.",
+   "engine": "codex",
+   "mode": "build",
+   "effort": "medium",
+   "skills": [
+    "tdd",
+    "senior-computer-vision",
+    "build-cv-project",
+    "train-run-review"
+   ],
+   "web": false
+  },
+  {
+   "key": "cv_architect",
+   "name": "CV architect",
+   "job": "Chooses the task type, model family, training strategy, export path and class list, and reuses your in-house patterns (TrackAlertVoter, per-camera SQLite WAL, …).",
+   "reads": [
+    "PRD",
+    "pattern library"
+   ],
+   "writes": [
+    "architecture spec"
+   ],
+   "asks_you": "Escalates a metric trade-off, e.g. a smaller backbone to hold FPS on an edge target.",
+   "never": "Never changes a PM-owned metric on its own.",
+   "engine": "antigravity",
+   "mode": "readonly",
+   "effort": "medium",
+   "skills": [
+    "research-approach",
+    "senior-computer-vision",
+    "sima-model-surgery",
+    "local-edge-runtime",
+    "cv-perception-tracking",
+    "architecture-designer",
+    "cv-model-radar",
+    "paper-to-prototype"
+   ],
+   "web": true
+  },
+  {
+   "key": "data_engineer",
+   "name": "Data engineer",
+   "job": "Writes data.yaml and the data card: leakage-safe splits by site or camera, CVAT annotation, DVC versioning.",
+   "reads": [
+    "architecture spec"
+   ],
+   "writes": [
+    "data plan"
+   ],
+   "asks_you": "Doesn't.",
+   "never": "Doesn't call a model. Template-driven, so it's deterministic.",
+   "engine": "codex",
+   "mode": "build",
+   "effort": "medium",
+   "skills": [
+    "dataset-audit",
+    "tdd"
+   ],
+   "web": false
+  },
+  {
+   "key": "dataset_curator",
+   "name": "Dataset curator",
+   "job": "Checks that annotators can tell the classes apart and that splits can't leak, then writes the annotation guide and quality checklist.",
+   "reads": [
+    "architecture spec",
+    "data plan",
+    "PRD"
+   ],
+   "writes": [
+    "curation report"
+   ],
+   "asks_you": "Escalates an ambiguous taxonomy, or too few classes for the mAP target.",
+   "never": "Never relabels or touches real data.",
+   "engine": "codex",
+   "mode": "build",
+   "effort": "medium",
+   "skills": [
+    "dataset-audit"
+   ],
+   "web": false
+  },
+  {
+   "key": "doc_gen",
+   "name": "Doc generator",
+   "job": "Writes architecture, deployment and API docs from everything the crew decided.",
+   "reads": [
+    "all plans and reports"
+   ],
+   "writes": [
+    "docs"
+   ],
+   "asks_you": "Doesn't.",
+   "never": "Never removes a heading or factual claim when enriching a template.",
+   "engine": "claude",
+   "mode": "readonly",
+   "effort": "medium",
+   "skills": [
+    "describe-design",
+    "client-handover",
+    "build-log-post"
+   ],
+   "web": false
+  },
+  {
+   "key": "mlops_engineer",
+   "name": "MLOps engineer",
+   "job": "Writes CI, the DVC pipeline, ZenML, Prometheus and Grafana config, Kubernetes and compose files.",
+   "reads": [
+    "PRD",
+    "architecture spec"
+   ],
+   "writes": [
+    "MLOps plan"
+   ],
+   "asks_you": "Doesn't.",
+   "never": "Never deploys. Manifests only.",
+   "engine": "codex",
+   "mode": "build",
+   "effort": "medium",
+   "skills": [
+    "tdd",
+    "repo-onboard"
+   ],
+   "web": false
+  },
+  {
+   "key": "optimizer",
+   "name": "Optimizer",
+   "job": "Picks INT8 or FP16 and the export format for the target, then writes optimize.sh and the optimization spec.",
+   "reads": [
+    "PRD",
+    "architecture spec"
+   ],
+   "writes": [
+    "optimization spec"
+   ],
+   "asks_you": "Escalates when INT8 is estimated to cost more mAP than the budget allows.",
+   "never": "Never runs optimize.sh. You run it on the target device.",
+   "engine": "codex",
+   "mode": "build",
+   "effort": "medium",
+   "skills": [
+    "dx-npu-export",
+    "sima-modalix-workflow",
+    "sima-model-quantize-compile",
+    "sima-model-surgery",
+    "build-cv-project"
+   ],
+   "web": false
+  },
+  {
+   "key": "product_manager",
+   "name": "Product manager",
+   "job": "Turns your brief into a PRD with concrete targets, says what it assumed, asks at most 4 questions, and decides at every gate whether the crew may go on.",
+   "reads": [
+    "your brief",
+    "your replies",
+    "escalations from the other agents"
+   ],
+   "writes": [
+    "PRD: success metrics, constraints, assumptions, confidence"
+   ],
+   "asks_you": "At intake, architecture and review sign-off, and whenever confidence is under the floor or a specialist escalates.",
+   "never": "Never asks something it can infer; never lets the crew past a gate below the confidence floor.",
+   "engine": "claude",
+   "mode": "readonly",
+   "effort": "medium",
+   "skills": [
+    "engineering-discipline-workflow",
+    "grilling"
+   ],
+   "web": false
+  },
+  {
+   "key": "reviewer",
+   "name": "Reviewer",
+   "job": "Runs ruff, mypy and bandit on the generated project plus a synthetic latency probe. Blocks only on security findings or missing code; lint is advisory.",
+   "reads": [
+    "generated project"
+   ],
+   "writes": [
+    "review report",
+    "quality + benchmark results"
+   ],
+   "asks_you": "Raises a conflict when code is missing or the security scan fails.",
+   "never": "The latency probe is synthetic. Real latency comes from trt-export on the device.",
+   "engine": "claude",
+   "mode": "readonly",
+   "effort": "high",
+   "skills": [
+    "python-architecture-review",
+    "engineering-discipline-workflow",
+    "tdd"
+   ],
+   "web": false
+  },
+  {
+   "key": "sre",
+   "name": "SRE",
+   "job": "Writes RUNBOOK.md with the exact deploy and monitor commands, plus the drift-watch plan.",
+   "reads": [
+    "PRD",
+    "review report"
+   ],
+   "writes": [
+    "monitoring plan"
+   ],
+   "asks_you": "After a passing review, asks whether drift should trigger retraining. That's a cost decision, and it's yours.",
+   "never": "Never deploys and never retrains on its own.",
+   "engine": "claude",
+   "mode": "readonly",
+   "effort": "medium",
+   "skills": [
+    "incident-triage",
+    "pipeline-profile",
+    "fleet-health"
+   ],
+   "web": false
+  },
+  {
+   "key": "test_gen",
+   "name": "Test generator",
+   "job": "Writes a pytest suite: TrackAlertVoter unit tests, a mocked worker integration test, a latency benchmark.",
+   "reads": [
+    "architecture spec",
+    "PRD"
+   ],
+   "writes": [
+    "test suite"
+   ],
+   "asks_you": "Doesn't.",
+   "never": "Never sends test code to an external model.",
+   "engine": "codex",
+   "mode": "build",
+   "effort": "medium",
+   "skills": [
+    "tdd"
+   ],
+   "web": false
+  }
+ ],
+ "engines": {
+  "antigravity": {
+   "label": "Antigravity",
+   "installed": true
+  },
+  "claude": {
+   "label": "Claude Code",
+   "installed": true
+  },
+  "codex": {
+   "label": "Codex",
+   "installed": true
+  }
+ },
+ "skills": [
+  {
+   "name": "build-cv-project",
+   "desc": "Build task for the crew's builder roles (Codex). Execute a PM-assigned build task on a branch: train with cv-lab, compile and evaluate on the DeepX DX-M1, compile and evaluate on SiMa Modalix, build missing tooling test-first, and record measured results. Used by the Drishti hub for build-mode tasks",
+   "source": "drishti"
+  },
+  {
+   "name": "build-log-post",
+   "desc": "Turn recent engineering work (reports, commits, an incident fix, a benchmark) into a LinkedIn post draft and a short technical thread, written in Rafi's voice with clients described generically. Use for \"make a post from this week\", \"write a LinkedIn post about the TRT speedup\".",
+   "source": "drishti"
+  },
+  {
+   "name": "client-handover",
+   "desc": "Produce a deployment handover pack for a CV project — system overview, hardware/camera inventory, configuration guide, operating procedures, alert definitions, maintenance checklist, troubleshooting tree and acceptance results — generated from the repo and vault. Use for \"handover doc\", \"SOP for the",
+   "source": "drishti"
+  },
+  {
+   "name": "cv-model-radar",
+   "desc": "Daily scan of new computer-vision models, papers, repos and tooling releases, filtered by what runs on DeepX DX-M1 or SiMa Modalix, with operator-support notes with an honest availability check and a concrete adoption path. Use for \"morning radar\", \"what's new in CV\", \"any new detectors/trackers/OCR",
+   "source": "drishti"
+  },
+  {
+   "name": "dataset-audit",
+   "desc": "Health check for a YOLO-format detection / OBB / segmentation dataset — label validity, class balance, empty and tiny boxes, duplicate images, train/val leakage, corrupt files — with a prioritised fix list. Use before training, after merging new site data, or when mAP drops unexpectedly.",
+   "source": "drishti"
+  },
+  {
+   "name": "dx-npu-export",
+   "desc": "Compile an ONNX model to a DeepX .dxnn for the local DX-M1 NPU, benchmark it with run_model, and compare accuracy and latency against the GPU/TensorRT baseline. Use for \"put this model on the NPU\", \"compile for DeepX\", \"dxnn benchmark\", \"is the NPU faster than the 3060\".",
+   "source": "drishti"
+  },
+  {
+   "name": "fleet-health",
+   "desc": "Sweep every edge device in the fleet — reachability, service status, recent errors, camera/RTSP drops, outbox backlog, disk, thermals — and report only what needs attention. Scheduled twice a day; also use for \"check all sites\", \"any boxes down\".",
+   "source": "drishti"
+  },
+  {
+   "name": "grill-me",
+   "desc": "A relentless interview to sharpen a plan or design.",
+   "source": "drishti"
+  },
+  {
+   "name": "grilling",
+   "desc": "Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases.",
+   "source": "drishti"
+  },
+  {
+   "name": "hallmark",
+   "desc": "Design skill for websites and new pages that look designed, not generated. Use when the user asks to build or design something new, or names Hallmark. Never use it on an existing design unless the user names Hallmark, as in `/hallmark redesign <path>`.",
+   "source": "drishti"
+  },
+  {
+   "name": "incident-triage",
+   "desc": "Root-cause a production CV incident from logs, DB rows, snapshots and code — false alarms, missed detections, camera dropouts, crashes, stalled outbox, wrong counts — and write an RCA with the fix. Use for \"site X is sending false alerts\", \"counter is off\", \"service keeps restarting\".",
+   "source": "drishti"
+  },
+  {
+   "name": "jetson-deploy",
+   "desc": "Deploy or update a CV pipeline on a Jetson (Orin Nano/NX/AGX) — preflight the device (JetPack, TensorRT, power mode, disk, thermals), sync code and models, build engines on-device, install/restart the systemd service, and verify it is processing frames. Use for \"deploy to <device>\", \"push the new mo",
+   "source": "drishti"
+  },
+  {
+   "name": "paper-to-prototype",
+   "desc": "Take a paper, model or repo (arXiv link, GitHub, HF model) and decide whether and how to adopt it — read it, check code/weights/license/export path, run it on sample data if feasible, and write an adoption plan for the current stack. Use for \"should we use X\", \"try this paper\", \"can RF-DETR replace ",
+   "source": "drishti"
+  },
+  {
+   "name": "pipeline-profile",
+   "desc": "Find the bottleneck in a multi-camera CV pipeline — per-stage latency (decode, preprocess, inference, tracking, postprocess, I/O), GPU/CPU utilisation, queue depths, and lock contention — then propose and optionally prototype the fix on a branch. Use for \"why is FPS low\", \"GPU at 40% but frames drop",
+   "source": "drishti"
+  },
+  {
+   "name": "repo-onboard",
+   "desc": "Read a project repo end-to-end and write (or refresh) its wiki article in the vault — purpose, architecture, frame path, processes/threads, models, config surface, data stores, deployment, known issues — so every future agent run starts with the map. Use for \"onboard <repo>\", \"update the wiki for <p",
+   "source": "drishti"
+  },
+  {
+   "name": "research-approach",
+   "desc": "Research task for the CV Architect role (Antigravity, read-only). Research and compare approaches for a CV project on DeepX DX-M1 and SiMa Modalix, with operator-support evidence, 6 GB training fit and a ranked recommendation. Used by the Drishti hub when the PM assigns a research task.",
+   "source": "drishti"
+  },
+  {
+   "name": "train-run-review",
+   "desc": "Review and compare Ultralytics (or similar) training runs — best epoch, final vs best metrics, overfitting and LR signals, per-class weak spots — and recommend the next experiment. Use after a training run finishes or when choosing between runs.",
+   "source": "drishti"
+  },
+  {
+   "name": "trt-export",
+   "desc": "Export a trained model (.pt) to ONNX and a TensorRT engine (FP16, optional INT8), then verify accuracy parity and benchmark latency/throughput on the local GPU or a Jetson. Use for \"export to TensorRT\", \"build engine for Orin\", \"is the engine accurate\".",
+   "source": "drishti"
+  },
+  {
+   "name": "weekly-review",
+   "desc": "End-of-week review across the vault — what shipped, what broke, which experiments ran and what they showed, open directives, fleet status trend — and a short plan for next week. Scheduled Thursday evening; also use for \"weekly review\", \"what did I do this week\".",
+   "source": "drishti"
+  }
+ ],
+ "state": {
+  "name": "DRISHTI",
+  "tagline": "CV production command center",
+  "version": "1.0.0-demo",
+  "timezone": "UTC",
+  "active_agent": "claude",
+  "agents": {
+   "antigravity": {
+    "label": "Antigravity",
+    "installed": true
+   },
+   "claude": {
+    "label": "Claude Code",
+    "installed": true
+   },
+   "codex": {
+    "label": "Codex",
+    "installed": true
+   }
+  },
+  "gpu": [
+   {
+    "index": 0,
+    "name": "NVIDIA GeForce RTX 3060 Laptop GPU",
+    "util": 31.0,
+    "mem_used": 3380.0,
+    "mem_total": 6144.0,
+    "temp": 61.0
+   }
+  ],
+  "npu": {
+   "online": true,
+   "runtime": "dxrt 3.0.0+demo",
+   "cores": [
+    {
+     "temp": 44,
+     "mhz": 800
+    },
+    {
+     "temp": 46,
+     "mhz": 800
+    },
+    {
+     "temp": 43,
+     "mhz": 800
+    }
+   ]
+  },
+  "disk": {
+   "path": "~/repos",
+   "used_gb": 412.6,
+   "total_gb": 953.9,
+   "pct": 43.3
+  },
+  "ollama": {
+   "online": true,
+   "loaded": [
+    "gemma3:4b"
+   ],
+   "missing": []
+  },
+  "usage": {
+   "hours": 10.7,
+   "budget_hours": 25.0,
+   "pct": 42.8,
+   "by_agent": {
+    "codex": 6.4,
+    "claude": 3.1,
+    "antigravity": 1.2
+   },
+   "jobs": 14,
+   "since": "2026-12-07T00:00:00+00:00"
+  },
+  "directives": [
+   {
+    "line": 4,
+    "done": false,
+    "text": "Re-run `/fleet-health` after the bench box disk is cleared"
+   },
+   {
+    "line": 5,
+    "done": false,
+    "text": "Export the Orin engine for the gate pipeline"
+   },
+   {
+    "line": 6,
+    "done": true,
+    "text": "Onboard the warehouse repo with `/repo-onboard`"
+   }
+  ],
+  "skills": [],
+  "quick_skills": [
+   "cv-model-radar",
+   "dataset-audit",
+   "dx-npu-export",
+   "sima-modalix-workflow",
+   "train-run-review",
+   "pipeline-profile",
+   "incident-triage"
+  ],
+  "schedule": [
+   {
+    "name": "Morning model radar",
+    "skill": "cv-model-radar",
+    "cron": "30 6 * * 0-4",
+    "agent": "claude",
+    "next": "@next-0630"
+   },
+   {
+    "name": "Weekly review",
+    "skill": "weekly-review",
+    "cron": "0 18 * * 4",
+    "agent": "claude",
+    "next": "@next-thu-1800"
+   }
+  ],
+  "jobs": [],
+  "outputs": [
+   {
+    "title": "Model radar, week 49",
+    "summary": "Three detector releases worth a look; one fits the 6 GB GPU budget.",
+    "path": "outputs/model-radar-w49.md"
+   },
+   {
+    "title": "Fleet health, Monday",
+    "summary": "Bench box disk at 97%; everything else green.",
+    "path": "outputs/fleet-health-mon.md"
+   }
+  ],
+  "fleet": [
+   {
+    "name": "dx-m1-laptop",
+    "kind": "deepx-local",
+    "role": "dev",
+    "online": true,
+    "l4t": "Ubuntu 22.04 · dxrt 3.0",
+    "load": "0.8 0.6 0.5",
+    "mem": "11/30 GB",
+    "temp": 52.0,
+    "disk_pct": 43
+   },
+   {
+    "name": "bench-box",
+    "kind": "deepx-ssh",
+    "role": "bench-only",
+    "online": true,
+    "l4t": "Ubuntu 20.04 · dxrt 2.9",
+    "load": "0.2 0.2 0.1",
+    "mem": "6/16 GB",
+    "temp": 48.0,
+    "disk_pct": 97
+   },
+   {
+    "name": "modalix",
+    "kind": "sima",
+    "role": "dev",
+    "online": true,
+    "l4t": "Yocto · SiMa SDK 2.0",
+    "load": "0.1 0.1 0.1",
+    "mem": "2/16 GB",
+    "temp": 45.0,
+    "disk_pct": 38
+   }
+  ],
+  "voice": {
+   "enabled": false,
+   "stt": false,
+   "tts": false,
+   "speak_replies": false,
+   "loaded": false
+  },
+  "terminals": [],
+  "vault": "~/Drishti-Vault"
+ },
+ "reports": {
+  "outputs/model-radar-w49.md": "# Model radar, week 49\n\n_Demo report with synthetic content._\n\n| Release | Task | Fits 6 GB | Notes |\n|---|---|---|---|\n| Detector A (small) | detection | yes | Plain convolutions, exports cleanly to ONNX |\n| Detector B (medium) | detection | tight | Needs smaller batch for training |\n| Tracker C | tracking | yes | Re-ID head adds latency on the NPU |\n\n## Recommendation\n\nTry **Detector A (small)** first: it avoids custom ops, so the DeepX and SiMa compile paths stay simple.\n",
+  "outputs/fleet-health-mon.md": "# Fleet health, Monday\n\n_Demo report with synthetic content._\n\n- `dx-m1-laptop`: online, NPU cores 43 to 46 °C\n- `modalix`: online, disk 38%\n- `bench-box`: online, **disk 97%**, read-only for agents\n\n## Action\n\nClear old benchmark folders on `bench-box` before any new benchmark runs there.\n"
+ },
+ "quick": {
+  "gpu": "**GPU 0** · RTX 3060 Laptop · 31% · 3.3 / 6 GB · 61 °C. The local model `gemma3:4b` is loaded; it unloads on its own while a GPU or NPU task runs so training gets the whole card.",
+  "priorities": "Open directives:\n\n- Re-run `/fleet-health` after the bench box disk is cleared\n- Export the Orin engine for the gate pipeline\n\nThe bench box is at 97% disk, so I would clear it first.",
+  "both": "Both targets take an INT8-quantised ONNX export of a convolutional detector. Here DeepX compiles through `dxcom` to a `.dxnn` file and SiMa through its SDK container, so the safest shared choice is a standard YOLO-family detector without custom ops. Ask the CV architect for a model-by-model check before committing to one.",
+  "fallback": "This is a recorded demo with synthetic data, so I can only answer the example prompts. Try one of the chips under the welcome text, or `gpu status`."
+ },
+ "scenarios": {
+  "ppe": {
+   "title": "Retrain the PPE detector and benchmark on DeepX and SiMa",
+   "project": "ppe-demo",
+   "steps": [
+    {
+     "delay": 600,
+     "pm_busy": true,
+     "status": "planning"
+    },
+    {
+     "delay": 1700,
+     "pm_busy": false,
+     "msg": [
+      {
+       "from": "pm",
+       "kind": "text",
+       "text": "I scored this request **high**: two NPU targets, a retrain and a comparison against the current model. Two quick questions, then I'll plan.\n\n_Demo note: every name and number in this run is synthetic._"
+      }
+     ]
+    },
+    {
+     "delay": 900,
+     "msg": [
+      {
+       "from": "pm",
+       "kind": "questions",
+       "text": "",
+       "data": {
+        "items": [
+         {
+          "id": "metric",
+          "text": "Which metric must the new model beat?",
+          "options": [
+           "mAP50-95 on the held-out split",
+           "mAP50",
+           "Recall at fixed precision"
+          ],
+          "rec": "mAP50-95 on the held-out split"
+         },
+         {
+          "id": "fps",
+          "text": "Target throughput on each NPU?",
+          "options": [
+           "25 FPS per stream or better",
+           "15 FPS per stream or better",
+           "Best effort"
+          ],
+          "rec": "25 FPS per stream or better"
+         }
+        ]
+       }
+      }
+     ],
+     "pending": {
+      "kind": "questions",
+      "text": "2 questions"
+     }
+    },
+    {
+     "gate": "answer",
+     "auto_ms": 20000
+    },
+    {
+     "pending": null,
+     "pm_busy": true
+    },
+    {
+     "delay": 1800,
+     "pm_busy": false,
+     "msg": [
+      {
+       "from": "pm",
+       "kind": "text",
+       "text": "Plan: **seven tasks**, one role each.\n\n| Task | Role | Engine |\n|---|---|---|\n| T1 | CV architect | Antigravity |\n| T2 | Data engineer | Codex |\n| T3 | Code generation | Codex |\n| T4, T5 | Optimizer | Codex |\n| T6 | Reviewer | Claude Code |\n| T7 | Doc generator | Claude Code |\n\nT1 and T2 are independent, so they run in parallel. Training (T3) needs your OK because it reserves the GPU."
+      }
+     ],
+     "tasks": [
+      {
+       "id": "T1",
+       "role": "cv_architect",
+       "engine": "antigravity",
+       "title": "Compare detector families and export paths for DeepX and SiMa",
+       "status": "pending",
+       "depends_on": [],
+       "needs": [],
+       "skills": [
+        "research-approach",
+        "cv-model-radar"
+       ]
+      },
+      {
+       "id": "T2",
+       "role": "data_engineer",
+       "engine": "codex",
+       "title": "Audit the PPE dataset and write leakage-safe splits",
+       "status": "pending",
+       "depends_on": [],
+       "needs": [],
+       "skills": [
+        "dataset-audit",
+        "tdd"
+       ]
+      },
+      {
+       "id": "T3",
+       "role": "code_generation",
+       "engine": "codex",
+       "title": "Train baseline and candidate on the same split",
+       "status": "pending",
+       "depends_on": [
+        "T1",
+        "T2"
+       ],
+       "needs": [
+        "T1",
+        "T2"
+       ],
+       "skills": [
+        "build-cv-project",
+        "train-run-review"
+       ]
+      },
+      {
+       "id": "T4",
+       "role": "optimizer",
+       "engine": "codex",
+       "title": "Compile for the DeepX DX-M1 and benchmark",
+       "status": "pending",
+       "depends_on": [
+        "T3"
+       ],
+       "needs": [
+        "T3"
+       ],
+       "skills": [
+        "dx-npu-export"
+       ]
+      },
+      {
+       "id": "T5",
+       "role": "optimizer",
+       "engine": "codex",
+       "title": "Compile for the SiMa Modalix and check parity",
+       "status": "pending",
+       "depends_on": [
+        "T4"
+       ],
+       "needs": [
+        "T3"
+       ],
+       "skills": [
+        "sima-model-quantize-compile"
+       ]
+      },
+      {
+       "id": "T6",
+       "role": "reviewer",
+       "engine": "claude",
+       "title": "Review the training code and the parity results",
+       "status": "pending",
+       "depends_on": [
+        "T4",
+        "T5"
+       ],
+       "needs": [
+        "T3",
+        "T4",
+        "T5"
+       ],
+       "skills": [
+        "python-architecture-review"
+       ]
+      },
+      {
+       "id": "T7",
+       "role": "doc_gen",
+       "engine": "claude",
+       "title": "Write the build log post and deployment notes",
+       "status": "pending",
+       "depends_on": [
+        "T6"
+       ],
+       "needs": [
+        "T6"
+       ],
+       "skills": [
+        "build-log-post",
+        "describe-design"
+       ]
+      }
+     ],
+     "status": "working",
+     "hours": 0.1
+    },
+    {
+     "delay": 900,
+     "task": [
+      {
+       "id": "T1",
+       "status": "running",
+       "last": "Reading the model radar and the DeepX and SiMa operator notes"
+      },
+      {
+       "id": "T2",
+       "status": "running",
+       "last": "Counting images per class and per camera"
+      }
+     ],
+     "msg": [
+      {
+       "from": "cv_architect",
+       "kind": "event",
+       "text": "Starting: T1 · Compare detector families and export paths for DeepX and SiMa"
+      },
+      {
+       "from": "data_engineer",
+       "kind": "event",
+       "text": "Starting: T2 · Audit the PPE dataset and write leakage-safe splits"
+      }
+     ]
+    },
+    {
+     "delay": 3200,
+     "task": [
+      {
+       "id": "T1",
+       "last": "Shortlisted two families; checking unsupported operators"
+      },
+      {
+       "id": "T2",
+       "last": "Found 2 cameras that appear in both train and validation"
+      }
+     ]
+    },
+    {
+     "delay": 3000,
+     "task": [
+      {
+       "id": "T1",
+       "status": "done",
+       "summary": "Detector A (small) selected"
+      }
+     ],
+     "hours": 0.3,
+     "msg": [
+      {
+       "from": "cv_architect",
+       "kind": "result",
+       "text": "**Recommendation:** Detector A (small), INT8 ONNX export.\n\n- Plain convolutions, no custom operators, so both compile paths stay simple.\n- Fits the 6 GB GPU at batch 16.\n- Detector B (medium) is more accurate on paper but would need a smaller batch and a trade-off on FPS.\n\n_Escalation:_ none, the metric and FPS target are as agreed.",
+       "data": {
+        "title": "Architecture options",
+        "status": "DONE"
+       }
+      }
+     ]
+    },
+    {
+     "delay": 2200,
+     "task": [
+      {
+       "id": "T2",
+       "status": "done",
+       "summary": "Camera-level splits written"
+      }
+     ],
+     "hours": 0.5,
+     "msg": [
+      {
+       "from": "data_engineer",
+       "kind": "result",
+       "text": "Wrote `data.yaml` with **camera-level** splits, so no camera appears in both train and validation.\n\n**Concerns**\n\n- The `vest` class has about a third of the examples of `helmet`.\n- Two cameras shared a site and were previously split across train and validation; both now sit in train.\n\n| Split | Images |\n|---|---|\n| train | 6,420 |\n| val | 1,210 |\n| test (held out) | 1,840 |",
+       "data": {
+        "title": "Data plan",
+        "status": "DONE_WITH_CONCERNS"
+       }
+      }
+     ]
+    },
+    {
+     "delay": 1200,
+     "task": [
+      {
+       "id": "T3",
+       "status": "needs_ok"
+      }
+     ],
+     "pending": {
+      "kind": "confirm",
+      "text": "GPU training"
+     },
+     "msg": [
+      {
+       "from": "pm",
+       "kind": "confirm",
+       "text": "",
+       "data": {
+        "text": "**T3 needs your OK.**\n\nTraining the baseline and the candidate takes about **2.5 hours** and reserves the GPU. The local model will be unloaded until it finishes. Nothing is pushed to git.",
+        "options": [
+         "go",
+         "not now"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "gate": "ok",
+     "auto_ms": 20000
+    },
+    {
+     "pending": null,
+     "gpu_build": true,
+     "delay": 400,
+     "task": [
+      {
+       "id": "T3",
+       "status": "running",
+       "last": "Baseline: epoch 12/100"
+      }
+     ],
+     "msg": [
+      {
+       "from": "code_generation",
+       "kind": "event",
+       "text": "Starting: T3 · Train baseline and candidate on the same split"
+      }
+     ]
+    },
+    {
+     "delay": 2500,
+     "task": [
+      {
+       "id": "T3",
+       "last": "Baseline: epoch 100/100 · candidate: epoch 27/100"
+      }
+     ]
+    },
+    {
+     "delay": 2500,
+     "task": [
+      {
+       "id": "T3",
+       "last": "Candidate: epoch 100/100 · evaluating on the held-out test split"
+      }
+     ]
+    },
+    {
+     "delay": 2200,
+     "task": [
+      {
+       "id": "T3",
+       "status": "done",
+       "summary": "Candidate beats the baseline"
+      }
+     ],
+     "gpu_build": false,
+     "hours": 1.4,
+     "msg": [
+      {
+       "from": "code_generation",
+       "kind": "result",
+       "text": "Both models trained on the same camera-level split and scored on the **held-out test split** (1,840 images).\n\n| Model | mAP50-95 | mAP50 |\n|---|---|---|\n| Baseline (current) | 0.612 | 0.871 |\n| **Candidate** | **0.648** | **0.889** |\n\nThe candidate improves mAP50-95 by 3.6 points. `vest` recall is still the weakest class at 0.81.\n\n_Synthetic numbers for the demo._",
+       "data": {
+        "title": "Training results",
+        "status": "DONE"
+       }
+      }
+     ]
+    },
+    {
+     "delay": 800,
+     "task": [
+      {
+       "id": "T4",
+       "status": "running",
+       "last": "dxcom: calibrating on 200 images"
+      }
+     ],
+     "msg": [
+      {
+       "from": "optimizer",
+       "kind": "event",
+       "text": "Starting: T4 · Compile for the DeepX DX-M1 and benchmark"
+      }
+     ]
+    },
+    {
+     "delay": 2800,
+     "task": [
+      {
+       "id": "T4",
+       "last": "run_model: 4 streams, warming up"
+      }
+     ]
+    },
+    {
+     "delay": 2400,
+     "task": [
+      {
+       "id": "T4",
+       "status": "done",
+       "summary": "31 FPS per stream on 4 streams"
+      }
+     ],
+     "hours": 1.8,
+     "msg": [
+      {
+       "from": "optimizer",
+       "kind": "result",
+       "text": "Compiled to `.dxnn` and benchmarked on the DX-M1.\n\n| Metric | Value |\n|---|---|\n| Throughput | 31 FPS per stream, 4 streams |\n| p95 latency | 38 ms |\n| INT8 accuracy change | −0.9 points mAP50-95 |\n\nMeets the 25 FPS target. _Synthetic numbers._",
+       "data": {
+        "title": "DeepX DX-M1 benchmark",
+        "status": "DONE"
+       }
+      }
+     ]
+    },
+    {
+     "delay": 700,
+     "task": [
+      {
+       "id": "T5",
+       "status": "running",
+       "last": "Quantising and compiling in the SDK container"
+      }
+     ],
+     "msg": [
+      {
+       "from": "optimizer",
+       "kind": "event",
+       "text": "Starting: T5 · Compile for the SiMa Modalix and check parity"
+      }
+     ]
+    },
+    {
+     "delay": 3000,
+     "task": [
+      {
+       "id": "T5",
+       "last": "Comparing board outputs with the ONNX reference"
+      }
+     ]
+    },
+    {
+     "delay": 2400,
+     "task": [
+      {
+       "id": "T5",
+       "status": "done",
+       "summary": "Parity within tolerance, 27 FPS"
+      }
+     ],
+     "hours": 2.2,
+     "msg": [
+      {
+       "from": "optimizer",
+       "kind": "result",
+       "text": "Compiled and checked against the ONNX reference on 200 images.\n\n| Metric | Value |\n|---|---|\n| Throughput | 27 FPS per stream |\n| Box agreement with ONNX | 99.1% |\n\n**Concern:** two images differ on small `glove` boxes after quantisation. Worth a closer look before shipping. _Synthetic numbers._",
+       "data": {
+        "title": "SiMa Modalix parity",
+        "status": "DONE_WITH_CONCERNS"
+       }
+      }
+     ]
+    },
+    {
+     "delay": 700,
+     "task": [
+      {
+       "id": "T6",
+       "status": "running",
+       "last": "Reading train.py and the parity script"
+      }
+     ],
+     "msg": [
+      {
+       "from": "reviewer",
+       "kind": "event",
+       "text": "Starting: T6 · Review the training code and the parity results"
+      }
+     ]
+    },
+    {
+     "delay": 3200,
+     "task": [
+      {
+       "id": "T6",
+       "status": "done",
+       "summary": "Approved with two notes"
+      }
+     ],
+     "hours": 2.4,
+     "msg": [
+      {
+       "from": "reviewer",
+       "kind": "result",
+       "text": "**Approved with two notes.**\n\n1. The test split is read once, after training; good.\n2. Pin the calibration image list in `params.yaml` so the INT8 result is reproducible.\n\nNo blocking findings.",
+       "data": {
+        "title": "Review",
+        "status": "DONE"
+       }
+      }
+     ]
+    },
+    {
+     "delay": 700,
+     "task": [
+      {
+       "id": "T7",
+       "status": "running",
+       "last": "Drafting the build log post"
+      }
+     ],
+     "msg": [
+      {
+       "from": "doc_gen",
+       "kind": "event",
+       "text": "Starting: T7 · Write the build log post and deployment notes"
+      }
+     ]
+    },
+    {
+     "delay": 2800,
+     "task": [
+      {
+       "id": "T7",
+       "status": "done",
+       "summary": "Build log and deployment notes written"
+      }
+     ],
+     "hours": 2.6,
+     "msg": [
+      {
+       "from": "doc_gen",
+       "kind": "result",
+       "text": "Wrote the build log post and the deployment notes to the vault under `wiki/projects/ppe-demo/`.",
+       "data": {
+        "title": "Build log and deployment notes",
+        "status": "DONE"
+       }
+      }
+     ]
+    },
+    {
+     "delay": 1200,
+     "status": "done",
+     "msg": [
+      {
+       "from": "pm",
+       "kind": "text",
+       "text": "## Closeout\n\n**Done**\n\n- Candidate beats the baseline by 3.6 points mAP50-95 on the held-out split.\n- Compiled and benchmarked on both NPUs; the DX-M1 clears the 25 FPS target, the Modalix reaches 27 FPS.\n\n**Verified:** training metrics, DeepX benchmark, SiMa parity on 200 images.\n\n**Not verified:** behaviour on live streams, and the two small `glove` boxes that differ after quantisation.\n\n**Artifacts:** training branch, `.dxnn` and SiMa builds, build log post.\n\n**Best next step:** collect more `vest` examples, then rerun T3.\n\n_Everything above is a scripted replay with synthetic numbers._"
+      }
+     ]
+    }
+   ]
+  },
+  "triage": {
+   "title": "Why is the gate pipeline dropping frames?",
+   "project": null,
+   "steps": [
+    {
+     "delay": 600,
+     "pm_busy": true,
+     "status": "planning"
+    },
+    {
+     "delay": 1500,
+     "pm_busy": false,
+     "msg": [
+      {
+       "from": "pm",
+       "kind": "text",
+       "text": "Low clarification score: one symptom, one pipeline. I'll hand it to the SRE with the triage and profiling skills. It is read-only, so it needs no approval.\n\n_Demo note: all data in this run is synthetic._"
+      }
+     ],
+     "tasks": [
+      {
+       "id": "T1",
+       "role": "sre",
+       "engine": "claude",
+       "title": "Triage the dropped frames in the gate pipeline",
+       "status": "pending",
+       "depends_on": [],
+       "needs": [],
+       "skills": [
+        "incident-triage",
+        "pipeline-profile"
+       ]
+      }
+     ],
+     "status": "working",
+     "hours": 0.1
+    },
+    {
+     "delay": 900,
+     "task": [
+      {
+       "id": "T1",
+       "status": "running",
+       "last": "Reading the last 24 h of gate pipeline logs"
+      }
+     ],
+     "msg": [
+      {
+       "from": "sre",
+       "kind": "event",
+       "text": "Starting: T1 · Triage the dropped frames in the gate pipeline"
+      }
+     ]
+    },
+    {
+     "delay": 3000,
+     "task": [
+      {
+       "id": "T1",
+       "last": "Frame drops cluster at 08:00 and 16:00, when all streams reconnect"
+      }
+     ]
+    },
+    {
+     "delay": 3000,
+     "task": [
+      {
+       "id": "T1",
+       "last": "Profiling decode: CPU decode at 94% when four streams start together"
+      }
+     ]
+    },
+    {
+     "delay": 2800,
+     "task": [
+      {
+       "id": "T1",
+       "status": "done",
+       "summary": "CPU decode saturates on reconnect"
+      }
+     ],
+     "hours": 0.4,
+     "msg": [
+      {
+       "from": "sre",
+       "kind": "result",
+       "text": "**Likely cause:** CPU video decode saturates when all four streams reconnect at once (shift change), and the frame queue (size 2) overflows.\n\n**Evidence**\n\n- Drops only at 08:00 and 16:00, never mid-shift.\n- Decode thread at 94% CPU for about 40 s after each reconnect.\n- GPU hardware decode is disabled in `params.yaml`.\n\n**Suggested fix:** enable hardware decode, stagger the reconnects by a few seconds and raise the queue to 8.\n\n**Confidence:** medium. This is read-only analysis; nothing was changed. _Synthetic data._",
+       "data": {
+        "title": "Incident triage",
+        "status": "DONE"
+       }
+      }
+     ]
+    },
+    {
+     "delay": 1000,
+     "status": "done",
+     "msg": [
+      {
+       "from": "pm",
+       "kind": "text",
+       "text": "The SRE traced the drops to CPU decode saturating on reconnect. Enabling hardware decode is the single best next step; I can queue that as a build task for the Code generation role when you are ready.\n\n_Scripted replay with synthetic data._"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

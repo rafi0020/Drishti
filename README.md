@@ -2,6 +2,8 @@
 
 Chat-first CV engineering hub: a PM (Claude Code) plus the CV crew's 11 role agents on Claude Code, Antigravity and Codex, with a live dashboard, local voice and hardware helpers for DeepX NPUs and SiMa Modalix. Everything runs on your machine.
 
+**[Live demo](https://rafi0020.github.io/Drishti/)**: the real dashboard replaying two scripted runs (a PPE retrain across DeepX and SiMa, and a frame-drop triage) with synthetic data. Nothing in the demo runs; the real system needs the install below. Regenerate the fixtures with `python demo/make_fixtures.py <bridge-url>`, build the site with `python demo/build_site.py`.
+
 ## Install (Linux, x86-64 or ARM64, Python 3.10+)
 
 ```bash

@@ -232,7 +232,6 @@ function tick() { const d = new Date(), tz = S?.timezone || undefined; $('clock'
 setInterval(tick, 10000); tick();
 async function loadHub() {
   try { HUBX = await api('/api/hub'); } catch (e) { return; }
-  buildSats(HUBX.roster);
   $('engines').innerHTML = Object.entries(HUBX.engines).map(([k, v]) => `<span class="eng ${v.installed ? 'on' : ''}"><i></i>${esc(ENGLABEL[k] || k)}</span>`).join('');
   $('skillCount').textContent = HUBX.skills + ' installed';
   $('runs').innerHTML = HUBX.runs.map(r => {
